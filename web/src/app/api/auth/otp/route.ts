@@ -18,7 +18,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Espera un minuto antes de volver a intentarlo." }, { status: 429 });
   }
   if (await db().prepare("SELECT 1 FROM users WHERE email = ?").get(email)) {
-    return NextResponse.json({ error: "Ese correo ya tiene una cuenta. Inicia sesión." }, { status: 409 });
+    return NextResponse.json({ error: "Ese correo ya tiene una cuenta." }, { status: 409 });
   }
   const code = await issueRegistrationCode(email);
   try {

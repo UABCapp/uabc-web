@@ -7,6 +7,10 @@ export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const adminPath = pathname === "/admin" || pathname.startsWith("/admin/");
   const adminApi = pathname === "/api/admin" || pathname.startsWith("/api/admin/");
+  const debugApi = pathname === "/api/debug" || pathname.startsWith("/api/debug/");
+  if (debugApi && process.env.NODE_ENV !== "development") {
+    return new NextResponse(null, { status: 404 });
+  }
   if (!adminHosts.has(host)) {
     if (adminApi) return new NextResponse(null, { status: 404 });
     return NextResponse.next();
