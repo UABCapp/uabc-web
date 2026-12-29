@@ -70,6 +70,7 @@ html.capacitor .auth-bento-close {
 
   .dashboard-profile-search-input {
     height: 44px;
+    font-size: 16px;
   }
 
   .dashboard-profile-search-panel {
@@ -263,6 +264,71 @@ html.capacitor .auth-bento-close {
     right: max(8px, env(safe-area-inset-right));
     left: max(8px, env(safe-area-inset-left));
     width: auto;
+  }
+
+  /* iOS zooms the entire WebView when a focused input is smaller than 16px. */
+  .direct-messages-compose-row input,
+  .direct-messages-group-composer > input,
+  .direct-messages-group-name-row input {
+    font-size: 16px;
+  }
+
+  .profile-wall-grid {
+    gap: 20px;
+  }
+
+  .profile-wall-main,
+  .profile-wall-suggestions {
+    padding-top: 0;
+  }
+
+  .profile-wall-pfp {
+    width: 104px;
+    height: 104px;
+    max-width: 104px;
+    max-height: 104px;
+    border-width: 0;
+    border-radius: 20px;
+  }
+
+  .profile-wall-friends-grid {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  .profile-wall-friends-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .profile-wall-friend-tile {
+    flex: 0 0 64px;
+    width: 64px;
+    height: 64px;
+  }
+
+  .profile-wall-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 16px 12px;
+    padding: 0 0 12px;
+  }
+
+  .profile-wall-stats > div {
+    min-width: 0;
+  }
+
+  .profile-wall-stats span {
+    font-size: 10px;
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .profile-wall-customize {
+    grid-column: 1 / -1;
   }
 
   body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) :is(.dashboard-account-dock, .dashboard-message-dock[data-open="false"]) {

@@ -1,6 +1,6 @@
 {
   "name": "uabc-horarios-mvp",
-  "version": "0.102.11",
+  "version": "0.102.13",
   "private": true,
   "scripts": {
     "predev": "node scripts/generate-changelog.mjs",
@@ -24,6 +24,8 @@
     "deploy:response-store": "cf deploy --prebuilt --mode production --worker uabc-app-response-store"
   },
   "dependencies": {
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/status-bar": "^9.0.4",
     "@cloudflare/workers-response-store": "^1.2.1",
     "@heroui/react": "^3.2.7",
     "@heroui/styles": "^3.2.7",
