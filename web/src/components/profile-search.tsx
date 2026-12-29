@@ -96,6 +96,7 @@ export function ProfileSearch({ onSelect, visible = true }: { onSelect: (userId:
         transition={{ duration: reducedMotion ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}
       >
         <label className="sr-only" htmlFor="dashboard-profile-search-input">Buscar perfiles</label>
+        <button type="button" className="dashboard-profile-search-open" aria-label="Buscar perfiles" aria-expanded={expanded} onClick={() => { setExpanded(true); requestAnimationFrame(() => inputRef.current?.focus()); }}><Search size={18} strokeWidth={1.9} aria-hidden="true" /></button>
         <Search className="dashboard-profile-search-icon" size={16} strokeWidth={1.9} aria-hidden="true" />
         <input
           ref={inputRef}

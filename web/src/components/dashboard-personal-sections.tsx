@@ -41,6 +41,7 @@ import {
   RectangleEllipsis,
   ArrowLeft,
   LogOut,
+  LifeBuoy,
 } from "lucide-react";
 import { defaultAvatarFor } from "@/lib/default-avatar";
 import { DiscordMark } from "@/components/discord-mark";
@@ -808,9 +809,11 @@ export function NotificationsSection({
 export function SettingsSection({
   account,
   onProfile,
+  onSupport,
 }: {
   account: DashboardAccount;
   onProfile: () => void;
+  onSupport: () => void;
 }) {
   const router = useRouter();
   const reducedMotion = useReducedMotion();
@@ -1533,6 +1536,10 @@ export function SettingsSection({
               Conectar con Discord
             </a>
           )}
+        </div>
+        <div className="dashboard-settings-mobile-actions">
+          <Button variant="outline" onPress={onSupport}><LifeBuoy size={16} aria-hidden="true" />Soporte</Button>
+          <form action="/api/auth/logout" method="post"><Button type="submit" variant="danger-soft"><LogOut size={16} aria-hidden="true" />Cerrar sesión</Button></form>
         </div>
         {discordMessage && (
           <p className="dashboard-form-message" role="status">

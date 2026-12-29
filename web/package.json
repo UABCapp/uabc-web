@@ -1,6 +1,6 @@
 {
   "name": "uabc-horarios-mvp",
-  "version": "0.102.13",
+  "version": "0.102.14",
   "private": true,
   "scripts": {
     "predev": "node scripts/generate-changelog.mjs",

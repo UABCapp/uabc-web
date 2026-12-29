@@ -233,6 +233,8 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .dashboard-header[data-feed="true"][data-visible="false"],
 .dashboard-header[data-scroll-nav="true"][data-visible="false"] { transform: translateY(-100%); }
 .dashboard-brand-cluster { position: fixed; z-index: 46; top: 18px; left: max(24px,env(safe-area-inset-left)); display: flex; align-items: center; gap: 34px; }
+.dashboard-mobile-topbar,.dashboard-mobile-topline { display: contents; }
+.dashboard-mobile-sections,.dashboard-profile-search-open,.dashboard-settings-mobile-actions { display: none; }
 .dashboard-brand { display: grid; place-items: center; width: 145px; height: 46px; padding: 4px 0; border: 0; background: transparent; cursor: pointer; }
 .dashboard-brand img { display: block; width: 100%; max-height: 100%; object-fit: contain; filter: brightness(0); }
 .dashboard-brand:focus-visible { outline: 2px solid var(--uabc-green); outline-offset: 2px; border-radius: 6px; }

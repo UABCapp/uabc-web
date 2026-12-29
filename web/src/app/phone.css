@@ -47,10 +47,35 @@ html.capacitor .auth-bento-close {
     white-space: nowrap;
   }
 
-  .dashboard-brand-cluster {
-    top: max(8px, env(safe-area-inset-top));
-    left: max(12px, env(safe-area-inset-left));
+  .dashboard-mobile-topbar {
+    position: fixed;
+    z-index: 75;
+    top: 0;
+    right: 0;
+    left: 0;
+    display: block;
+    padding: calc(8px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left));
+    border-bottom: 1px solid #e3e8e4;
+    background: #fff;
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .dashboard-mobile-topbar[data-visible="false"] {
+    transform: translateY(-100%);
+  }
+
+  .dashboard-mobile-topline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     gap: 12px;
+    min-height: 44px;
+  }
+
+  .dashboard-brand-cluster {
+    position: static;
+    flex: none;
+    gap: 0;
   }
 
   .dashboard-level-status {
@@ -58,14 +83,60 @@ html.capacitor .auth-bento-close {
   }
 
   .dashboard-profile-search {
-    top: max(8px, env(safe-area-inset-top));
-    right: max(12px, env(safe-area-inset-right));
-    width: min(280px, calc(100vw - 148px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+    position: relative;
+    top: auto;
+    right: auto;
+    flex: 0 0 44px;
+    width: 44px;
+    min-width: 0;
+    transform: none !important;
+    transition: flex-basis 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .dashboard-profile-search[data-expanded] {
+    flex: 1 1 auto;
+  }
+
+  .dashboard-profile-search-open {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: 0;
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #607268;
+    cursor: pointer;
+  }
+
+  .dashboard-profile-search[data-expanded] .dashboard-profile-search-open {
+    display: none;
   }
 
   .dashboard-profile-search-shell {
     width: 100%;
     min-height: 44px;
+    padding: 0;
+    transition: border-color 180ms ease, background-color 180ms ease;
+  }
+
+  .dashboard-profile-search[data-expanded] .dashboard-profile-search-shell {
+    width: 100%;
+    padding: 0 12px 0 36px;
+  }
+
+  .dashboard-profile-search-icon,
+  .dashboard-profile-search-input {
+    visibility: hidden;
+  }
+
+  .dashboard-profile-search[data-expanded] .dashboard-profile-search-icon,
+  .dashboard-profile-search[data-expanded] .dashboard-profile-search-input {
+    visibility: visible;
   }
 
   .dashboard-profile-search-input {
@@ -79,6 +150,18 @@ html.capacitor .auth-bento-close {
     width: min(360px, calc(100vw - 24px));
     max-height: min(360px, calc(100dvh - 96px));
     overflow: auto;
+  }
+
+  .dashboard-mobile-sections {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    margin-top: 8px;
+  }
+
+  .dashboard-mobile-sections .dashboard-sidebar-item[aria-current="page"] {
+    background: transparent;
+    color: var(--uabc-green);
   }
 
   .dashboard-header {
@@ -137,15 +220,12 @@ html.capacitor .auth-bento-close {
   }
 
   .dashboard-shell {
-    padding-top: calc(8px + env(safe-area-inset-top));
+    padding-top: calc(132px + env(safe-area-inset-top));
     padding-bottom: calc(136px + env(safe-area-inset-bottom));
   }
 
   .dashboard-sidebar {
-    position: static;
-    width: calc(100% - 24px);
-    margin: 60px auto 0;
-    transform: none;
+    display: none;
   }
 
   .dashboard-sidebar-links {
@@ -180,8 +260,37 @@ html.capacitor .auth-bento-close {
   .dashboard-content:has(.profile-wall),
   .dashboard-shell:has(.restaurants-view) > .dashboard-content,
   .dashboard-content:has(.restaurants-view) {
-    width: calc(100% - 24px);
+    width: calc(100% - 40px);
     margin: 16px auto 0;
+  }
+
+  .dashboard-content:has(.feed-column) {
+    width: 100%;
+    margin: 16px 0 0;
+  }
+
+  .dashboard-content:has(.feed-column) > h1,
+  .dashboard-content:has(.feed-column) .feed-composer,
+  .dashboard-content:has(.feed-column) .feed-sidebar {
+    width: calc(100% - 40px);
+    margin-inline: auto;
+  }
+
+  .feed-column,
+  .feed-list {
+    gap: 0;
+  }
+
+  .feed-column {
+    row-gap: 16px;
+  }
+
+  .feed-list .feed-card {
+    padding: 20px;
+    border: 0;
+    border-bottom: 1px solid #e3e8e4;
+    border-radius: 0;
+    box-shadow: none;
   }
 
   .dashboard-content h1 {
@@ -192,8 +301,16 @@ html.capacitor .auth-bento-close {
   }
 
   .dashboard-account-dock {
-    left: max(12px, env(safe-area-inset-left));
-    bottom: calc(64px + env(safe-area-inset-bottom));
+    display: none;
+  }
+
+  .dashboard-settings-mobile-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #e3e8e4;
   }
 
   .dashboard-account-menu {
@@ -261,9 +378,32 @@ html.capacitor .auth-bento-close {
   }
 
   .dashboard-message-dock[data-open="true"] {
-    right: max(8px, env(safe-area-inset-right));
-    left: max(8px, env(safe-area-inset-left));
-    width: auto;
+    z-index: 120;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+  }
+
+  .dashboard-message-dock[data-open="true"] .dashboard-message-window {
+    --message-header-height: calc(64px + env(safe-area-inset-top));
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    box-shadow: none;
+    transition: none;
+  }
+
+  .dashboard-message-dock[data-open="true"] .direct-messages {
+    border: 0;
+    border-radius: 0;
+  }
+
+  .dashboard-message-dock[data-open="true"] .direct-messages-header {
+    padding-top: env(safe-area-inset-top);
+  }
+
+  .dashboard-message-dock[data-open="true"] .direct-messages-chat form {
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
   }
 
   /* iOS zooms the entire WebView when a focused input is smaller than 16px. */
@@ -287,7 +427,7 @@ html.capacitor .auth-bento-close {
     height: 104px;
     max-width: 104px;
     max-height: 104px;
-    border-width: 0;
+    border-width: 4px;
     border-radius: 20px;
   }
 
@@ -331,14 +471,18 @@ html.capacitor .auth-bento-close {
     grid-column: 1 / -1;
   }
 
-  body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) :is(.dashboard-account-dock, .dashboard-message-dock[data-open="false"]) {
+  body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) .dashboard-message-dock[data-open="false"] {
     display: none;
   }
 
   .feed-composer,
-  .feed-card,
   .feed-activity {
     padding: 16px;
+  }
+
+  .restaurants-map {
+    width: 100%;
+    margin-left: 0;
   }
 
   .feed-composer-bottom,
@@ -499,7 +643,7 @@ html.capacitor .auth-bento-close {
 
   .dashboard-ranking-grid[data-phase="0"] {
     display: flex;
-    width: calc(100vw - 24px);
+    width: 100%;
     margin-inline: 0;
     padding: 0 12px 8px 0;
     overflow-x: auto;
@@ -514,7 +658,7 @@ html.capacitor .auth-bento-close {
   }
 
   .dashboard-ranking-grid[data-phase="0"] .dashboard-ranking-card {
-    flex: 0 0 calc(100vw - 48px);
+    flex: 0 0 calc(100% - 16px);
     scroll-snap-align: start;
   }
 
@@ -661,10 +805,6 @@ html.capacitor .auth-bento-close {
     padding-bottom: calc(72px + env(safe-area-inset-bottom));
   }
 
-  .dashboard-message-window[data-open="true"] {
-    height: calc(100dvh - 76px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-  }
-
   .dashboard-ranking-suggest {
     top: max(8px, env(safe-area-inset-top));
     bottom: calc(64px + env(safe-area-inset-bottom));
@@ -672,10 +812,6 @@ html.capacitor .auth-bento-close {
 }
 
 @media (max-width: 430px) {
-  .dashboard-profile-search {
-    width: min(220px, calc(100vw - 132px - env(safe-area-inset-left) - env(safe-area-inset-right)));
-  }
-
   .dashboard-brand {
     width: 96px;
     height: 36px;
@@ -700,6 +836,24 @@ html.capacitor .auth-bento-close {
 }
 
 @media (max-width: 700px) {
+  html[data-app-theme="dark"] .dashboard-mobile-topbar {
+    background: var(--app-dark-bg);
+    border-bottom-color: var(--app-dark-line);
+  }
+
+  html[data-app-theme="dark"] .dashboard-mobile-sections .dashboard-sidebar-item[aria-current="page"] {
+    background: transparent;
+  }
+
+  html[data-app-theme="dark"] .dashboard-profile-search-open {
+    color: var(--app-dark-muted);
+  }
+
+  html[data-app-theme="dark"] .dashboard-settings-mobile-actions,
+  html[data-app-theme="dark"] .feed-list .feed-card {
+    border-bottom-color: var(--app-dark-line);
+  }
+
   html[data-app-theme="dark"] .dashboard-header,
   html[data-app-theme="dark"] .dashboard-header[data-feed="true"],
   html[data-app-theme="dark"] .dashboard-header[data-scroll-nav="true"] {
@@ -723,7 +877,9 @@ html.capacitor .auth-bento-close {
 
 @media (prefers-reduced-motion: reduce) {
   .dashboard-header,
-  .dashboard-message-dock {
+  .dashboard-message-dock,
+  .dashboard-mobile-topbar,
+  .dashboard-profile-search {
     transition: none;
   }
 }

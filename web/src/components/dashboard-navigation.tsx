@@ -280,7 +280,7 @@ export function DashboardNavigation({ initialRoute, username, hasAvatar, initial
   };
 
   useEffect(() => {
-    const hideable = active === "feed" || active === "perfil" || Boolean(viewedUserId);
+    const hideable = window.matchMedia("(max-width: 700px)").matches || active === "feed" || active === "perfil" || Boolean(viewedUserId);
     if (!hideable) { setNavVisible(true); return; }
     let lastY = window.scrollY;
     let direction = 0;
@@ -301,6 +301,13 @@ export function DashboardNavigation({ initialRoute, username, hasAvatar, initial
   }, [active, viewedUserId]);
 
   useEffect(() => () => { if (plannerTimer.current) clearTimeout(plannerTimer.current); if (messageCollapseTimer.current) clearTimeout(messageCollapseTimer.current); }, []);
+
+  useEffect(() => {
+    if (!messagesOpen || !window.matchMedia("(max-width: 700px)").matches) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previous; };
+  }, [messagesOpen]);
 
   const openMessages = () => {
     if (messageCollapseTimer.current) clearTimeout(messageCollapseTimer.current);
@@ -419,11 +426,18 @@ export function DashboardNavigation({ initialRoute, username, hasAvatar, initial
   }, [accountOpen]);
 
   return <div className="dashboard-transition-layer" data-leaving={leavingForPlanner}>
-    <div className="dashboard-brand-cluster">
-      <button type="button" className="dashboard-brand" aria-label="UABC.app, ir al feed" onClick={() => selectNav("feed")}><img src="/uabc-app-logo-white.png" alt="UABC.app" /></button>
-      <LevelStatus initial={initialLevel} />
+    <div className="dashboard-mobile-topbar" data-visible={navVisible}>
+      <div className="dashboard-mobile-topline">
+        <div className="dashboard-brand-cluster">
+          <button type="button" className="dashboard-brand" aria-label="UABC.app, ir al feed" onClick={() => selectNav("feed")}><img src="/uabc-app-logo-white.png" alt="UABC.app" /></button>
+          <LevelStatus initial={initialLevel} />
+        </div>
+        <ProfileSearch onSelect={openFullProfile} visible={navVisible} />
+      </div>
+      <nav className="dashboard-mobile-sections" aria-label="Secciones de la cuenta">
+        {sidebarSections.map(({ id, label, icon: Icon }) => <button key={id} type="button" className="dashboard-sidebar-item" aria-current={active === id ? "page" : undefined} aria-label={id === "notificaciones" && unreadNotifications ? `${label}, ${unreadNotifications} sin leer` : label} onClick={() => selectSidebar(id)}><span className="dashboard-sidebar-icon"><Icon size={20} strokeWidth={1.8} aria-hidden="true" />{id === "notificaciones" && unreadNotifications > 0 && <span className="dashboard-notification-badge" aria-hidden="true">{unreadNotifications > 9 ? "9+" : unreadNotifications}</span>}</span><span className="dashboard-sidebar-label">{label}</span></button>)}
+      </nav>
     </div>
-    <ProfileSearch onSelect={openFullProfile} visible={navVisible} />
     <header className="dashboard-header" data-feed={active === "feed"} data-scroll-nav={active === "feed" || active === "perfil" || Boolean(viewedUserId) || undefined} data-visible={navVisible}>
       <nav className="dashboard-top-navigation" aria-label="Secciones principales">
         <span className="dashboard-nav-indicator" aria-hidden="true" style={{ transform: `translateX(${Math.max(activeNavIndex, 0) * 100}%)`, opacity: activeNavIndex < 0 ? 0 : 1 }} />
@@ -489,7 +503,7 @@ export function DashboardNavigation({ initialRoute, username, hasAvatar, initial
         active === "horarios" ? <SavedSchedulesSection initialPlans={initialPlans} onCreateSchedule={createSchedule} /> :
         active === "notificaciones" ? <NotificationsSection notifications={personalNotifications} onFeed={(postId, commentId) => void openNotification(postId, commentId)} onOpenProfile={openFullProfile} onFriendResponded={(id) => setPersonalNotifications((current) => current.filter((item) => item.id !== id))} /> :
         active === "soporte" ? <SupportSection canManage={["admin", "staff", "mod"].includes(account.role)} onOpenTicket={(peer) => { setMessagePeer(peer); openMessages(); }} /> :
-        <SettingsSection account={account} onProfile={() => selectSidebar("perfil")} />}
+        <SettingsSection account={account} onProfile={() => selectSidebar("perfil")} onSupport={() => selectSidebar("soporte")} />}
       </motion.section>
     </AnimatePresence>
     </div>
