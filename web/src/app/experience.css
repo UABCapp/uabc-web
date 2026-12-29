@@ -235,6 +235,7 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .dashboard-brand-cluster { position: fixed; z-index: 46; top: 18px; left: max(24px,env(safe-area-inset-left)); display: flex; align-items: center; gap: 34px; }
 .dashboard-mobile-topbar,.dashboard-mobile-topline { display: contents; }
 .dashboard-mobile-sections,.dashboard-profile-search-open,.dashboard-settings-mobile-actions { display: none; }
+.dashboard-message-close { display: none; }
 .dashboard-brand { display: grid; place-items: center; width: 145px; height: 46px; padding: 4px 0; border: 0; background: transparent; cursor: pointer; }
 .dashboard-brand img { display: block; width: 100%; max-height: 100%; object-fit: contain; filter: brightness(0); }
 .dashboard-brand:focus-visible { outline: 2px solid var(--uabc-green); outline-offset: 2px; border-radius: 6px; }
@@ -915,6 +916,10 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
 .feed-column > .feed-composer { grid-area: composer; }
 .feed-column > .feed-list { grid-area: posts; }
 .feed-sidebar { grid-area: sidebar; display: grid; align-self: start; gap: 16px; min-width: 0; }
+.feed-info-track { display: contents; }
+.feed-info-dots { display: none; }
+.feed-info-extra { display: contents; }
+.feed-info-extra-tabs { display: none; }
 .feed-periods,.feed-updates,.feed-suggestions { min-width: 0; padding: 20px; border: 1px solid #e3e8e4; border-radius: 16px; background: #fff; }
 .feed-periods h2,.feed-updates h2,.feed-suggestions h2 { margin: 0; color: #202420; font-size: 15px; font-weight: 600; line-height: 20px; }
 .feed-suggestions-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
@@ -1268,9 +1273,8 @@ html:has(.dashboard-page) { scrollbar-gutter: stable; }
   .dashboard-header { height: 120px; }
   .dashboard-top-navigation { position: absolute; top: 56px; left: 0; width: 100%; height: 64px; }
 }
-@media (max-width: 1439px) and (min-width: 1281px) { .dashboard-sidebar { left: 16px; width: 168px; } .dashboard-content { width: min(900px,calc(100% - 400px)); } .dashboard-shell:has(.dashboard-ranking) > .dashboard-content { width: calc(100% - 416px); } .dashboard-shell:has(.restaurants-view) > .dashboard-content { width: calc(100% - 276px); margin-left: 196px; margin-right: 80px; } }
 @media (max-width: 1599px) and (min-width: 801px) { .dashboard-ranking-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
-@media (max-width: 1280px) and (min-width: 801px) {
+@media (max-width: 1599px) and (min-width: 801px) {
   .dashboard-sidebar { left: 12px; width: 56px; }
   .dashboard-sidebar-item { justify-content: center; gap: 0; padding: 0; }
   .dashboard-sidebar-label { display: none; }

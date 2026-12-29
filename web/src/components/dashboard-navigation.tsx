@@ -2,7 +2,7 @@
 
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Bell, CalendarDays, ChevronDown, House, LifeBuoy, LogOut, Settings2, Store, UserRound, Utensils } from "lucide-react";
+import { Bell, CalendarDays, ChevronDown, House, LifeBuoy, LogOut, Settings2, Store, UserRound, Utensils, X } from "lucide-react";
 import { DirectMessages } from "@/components/direct-messages";
 import { getMessageDockSize, messageDockSizeEvent, type MessageDockSize } from "@/components/message-dock-size";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -62,9 +62,9 @@ const sectionLayouts: Record<Destination | SidebarSection, { title: string; pane
 type SectionChange = { source: "navbar" | "sidebar"; direction: -1 | 1 };
 
 const sectionVariants = {
-  enter: ({ source, direction }: SectionChange) => ({ opacity: 0, x: source === "navbar" ? direction * 52 : 0 }),
+  enter: ({ source, direction }: SectionChange) => ({ opacity: source === "navbar" ? 0.92 : 0.98, x: source === "navbar" ? direction * 28 : 0 }),
   center: { opacity: 1, x: 0 },
-  exit: ({ source, direction }: SectionChange) => ({ opacity: 0, x: source === "navbar" ? direction * -52 : 0 }),
+  exit: ({ source, direction }: SectionChange) => ({ opacity: source === "navbar" ? 0.92 : 0.98, x: source === "navbar" ? direction * -28 : 0 }),
 };
 
 export function DashboardNavigation({ initialRoute, username, hasAvatar, initialLevel, initialPosts, initialItems, initialPlans, notifications, recentChanges, account }: { initialRoute: DashboardRoute; username: string; hasAvatar: boolean; initialLevel: LevelSummary; initialPosts: FeedPost[]; initialItems: MarketplaceItemRow[]; initialPlans: SavedPlanRow[]; notifications: PersonalNotification[]; recentChanges: RecentChange[]; account: DashboardAccount }) {
@@ -294,7 +294,7 @@ export function DashboardNavigation({ initialRoute, username, hasAvatar, initial
       if (!nextDirection) return;
       distance = nextDirection === direction ? distance + Math.abs(delta) : Math.abs(delta);
       direction = nextDirection;
-      if (distance >= 18) { setNavVisible(nextDirection < 0); distance = 0; }
+      if (distance >= 30) { setNavVisible(nextDirection < 0); distance = 0; }
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -407,7 +407,10 @@ export function DashboardNavigation({ initialRoute, username, hasAvatar, initial
     if (id === active && !viewedUserId && !openedPostId && !selectedProfessorKey) return;
     if (id === "perfil") navigateUrl({ kind: "user", id: account.id }, false, "", publicProfilePath(username));
     else navigateUrl({ kind: "section", section: id });
-    setSectionChange({ source: "sidebar", direction: 1 });
+    const mobile = window.matchMedia("(max-width: 700px)").matches;
+    const previousIndex = sidebarSections.findIndex((section) => section.id === active);
+    const nextIndex = sidebarSections.findIndex((section) => section.id === id);
+    setSectionChange({ source: mobile ? "navbar" : "sidebar", direction: nextIndex >= previousIndex ? 1 : -1 });
     setNavVisible(true);
     setViewedUserId(null);
     setOpenedPostId(null);
@@ -435,7 +438,7 @@ export function DashboardNavigation({ initialRoute, username, hasAvatar, initial
         <ProfileSearch onSelect={openFullProfile} visible={navVisible} />
       </div>
       <nav className="dashboard-mobile-sections" aria-label="Secciones de la cuenta">
-        {sidebarSections.map(({ id, label, icon: Icon }) => <button key={id} type="button" className="dashboard-sidebar-item" aria-current={active === id ? "page" : undefined} aria-label={id === "notificaciones" && unreadNotifications ? `${label}, ${unreadNotifications} sin leer` : label} onClick={() => selectSidebar(id)}><span className="dashboard-sidebar-icon"><Icon size={20} strokeWidth={1.8} aria-hidden="true" />{id === "notificaciones" && unreadNotifications > 0 && <span className="dashboard-notification-badge" aria-hidden="true">{unreadNotifications > 9 ? "9+" : unreadNotifications}</span>}</span><span className="dashboard-sidebar-label">{label}</span></button>)}
+        {sidebarSections.map(({ id, label, icon: Icon }) => <button key={id} type="button" className="dashboard-sidebar-item" aria-current={active === id ? "page" : undefined} aria-label={id === "notificaciones" && unreadNotifications ? `${label}, ${unreadNotifications} sin leer` : label} onClick={() => selectSidebar(id)}><span className="dashboard-sidebar-icon"><Icon size={20} strokeWidth={1.8} aria-hidden="true" />{id === "notificaciones" && unreadNotifications > 0 && <span className="dashboard-notification-badge" aria-hidden="true">{unreadNotifications > 9 ? "9+" : unreadNotifications}</span>}</span><span className="dashboard-sidebar-label">{label}</span>{active === id && <motion.span className="dashboard-mobile-active-line" layoutId="dashboard-mobile-active-line" transition={{ duration: reducedMotion ? 0 : 0.26, ease: [0.22, 1, 0.36, 1] }} aria-hidden="true" />}</button>)}
       </nav>
     </div>
     <header className="dashboard-header" data-feed={active === "feed"} data-scroll-nav={active === "feed" || active === "perfil" || Boolean(viewedUserId) || undefined} data-visible={navVisible}>
@@ -473,7 +476,7 @@ export function DashboardNavigation({ initialRoute, username, hasAvatar, initial
     <AnimatePresence mode="wait" custom={sectionChange}>
       <motion.section key={viewedUserId ? `user-${viewedUserId}` : active} className="dashboard-content" aria-labelledby="dashboard-section-title"
         custom={sectionChange} variants={sectionVariants} initial="enter" animate="center" exit="exit"
-        transition={{ duration: reducedMotion ? 0 : sectionChange.source === "navbar" ? 0.3 : 0.22, ease: [0.22, 1, 0.36, 1] }}>
+        transition={{ duration: reducedMotion ? 0 : sectionChange.source === "navbar" ? 0.22 : 0.18, ease: [0.22, 1, 0.36, 1] }}>
         <h1 id="dashboard-section-title">{openedPostId ? "Publicación" : viewedUserId ? "Perfil" : selectedProfessorKey ? "Profesor" : section.title}</h1>
         {viewedUserId ? <PublicProfilePage
           userId={viewedUserId}
@@ -523,6 +526,7 @@ export function DashboardNavigation({ initialRoute, username, hasAvatar, initial
       <span className="dashboard-version" aria-label={`Versión ${packageInfo.version}`}>v{packageInfo.version}</span>
     </div>
     <div className="dashboard-message-dock" data-open={messagesOpen} data-dock-size={messageDockSize}>
+      {messagesOpen && <button type="button" className="dashboard-message-close" aria-label="Cerrar mensajes" onClick={toggleMessages}><X size={22} strokeWidth={1.8} aria-hidden="true" /></button>}
       <div className="dashboard-message-window" data-open={messagesOpen} data-expanded={messagePanelVisible}>
         <DirectMessages userId={account.id} viewerRole={account.role} viewerAccent={account.favoriteColor} peer={messagePeer} onPeerChange={setMessagePeer} onUnreadChange={setUnreadMessages} open={messagesOpen} onToggle={toggleMessages} unreadCount={messageDockSize === "expanded" ? unreadMessages : 0} onOpenFullProfile={openFullProfile} />
       </div>

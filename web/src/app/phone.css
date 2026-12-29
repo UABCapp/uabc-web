@@ -89,12 +89,14 @@ html.capacitor .auth-bento-close {
     flex: 0 0 44px;
     width: 44px;
     min-width: 0;
+    margin-right: max(0px, calc(12.5vw - 26px));
     transform: none !important;
-    transition: flex-basis 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: flex-basis 240ms cubic-bezier(0.22, 1, 0.36, 1), margin-right 240ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .dashboard-profile-search[data-expanded] {
     flex: 1 1 auto;
+    margin-right: 0;
   }
 
   .dashboard-profile-search-open {
@@ -121,12 +123,18 @@ html.capacitor .auth-bento-close {
     width: 100%;
     min-height: 44px;
     padding: 0;
-    transition: border-color 180ms ease, background-color 180ms ease;
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
   }
 
   .dashboard-profile-search[data-expanded] .dashboard-profile-search-shell {
     width: 100%;
     padding: 0 12px 0 36px;
+    border-color: #e3e8e4;
+    background: #fff;
+    box-shadow: none;
   }
 
   .dashboard-profile-search-icon,
@@ -162,6 +170,20 @@ html.capacitor .auth-bento-close {
   .dashboard-mobile-sections .dashboard-sidebar-item[aria-current="page"] {
     background: transparent;
     color: var(--uabc-green);
+  }
+
+  .dashboard-mobile-sections .dashboard-sidebar-item {
+    position: relative;
+  }
+
+  .dashboard-mobile-active-line {
+    position: absolute;
+    right: 12px;
+    bottom: 0;
+    left: 12px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--uabc-green);
   }
 
   .dashboard-header {
@@ -285,6 +307,99 @@ html.capacitor .auth-bento-close {
     row-gap: 16px;
   }
 
+  .feed-sidebar {
+    display: block;
+  }
+
+  .feed-info-track {
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: none;
+    touch-action: pan-x pan-y;
+  }
+
+  .feed-info-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .feed-info-track > * {
+    flex: 0 0 100%;
+    min-width: 0;
+    max-height: 360px;
+    overflow-y: auto;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  .feed-info-extra {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .feed-info-extra-tabs {
+    display: flex;
+    gap: 8px;
+    padding-bottom: 2px;
+  }
+
+  .feed-info-extra-tabs button {
+    min-height: 32px;
+    padding: 4px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #68746a;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .feed-info-extra-tabs button[aria-pressed="true"] {
+    background: #eef5f0;
+    color: var(--uabc-green);
+  }
+
+  .feed-info-extra[data-active="coverage"] > .feed-updates,
+  .feed-info-extra[data-active="updates"] > .feed-coverage {
+    display: none;
+  }
+
+  .feed-info-extra > :is(.feed-coverage, .feed-updates) {
+    min-height: 300px;
+  }
+
+  .feed-info-dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 0 2px;
+  }
+
+  .feed-info-dots button {
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: #bbc7be;
+    cursor: pointer;
+  }
+
+  .feed-info-dots button[aria-current="true"] {
+    width: 20px;
+    background: var(--uabc-green);
+  }
+
+  .feed-info-dots button:focus-visible {
+    outline: 2px solid var(--uabc-green);
+    outline-offset: 3px;
+  }
+
   .feed-list .feed-card {
     padding: 20px;
     border: 0;
@@ -382,6 +497,33 @@ html.capacitor .auth-bento-close {
     inset: 0;
     width: 100%;
     height: 100dvh;
+    animation: dashboard-message-reveal 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes dashboard-message-reveal {
+    from { clip-path: inset(calc(100% - 128px) 12px 64px calc(100% - 64px) round 26px); opacity: .8; }
+    to { clip-path: inset(0 round 0); opacity: 1; }
+  }
+
+  .dashboard-message-close {
+    position: absolute;
+    z-index: 2;
+    top: calc(12px + env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+    display: grid;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .dashboard-message-close:focus-visible {
+    outline: 2px solid var(--uabc-green);
   }
 
   .dashboard-message-dock[data-open="true"] .dashboard-message-window {
@@ -400,6 +542,11 @@ html.capacitor .auth-bento-close {
 
   .dashboard-message-dock[data-open="true"] .direct-messages-header {
     padding-top: env(safe-area-inset-top);
+    padding-right: 60px;
+  }
+
+  .dashboard-message-dock[data-open="true"] :is(.direct-messages-chat-toggle, .direct-messages-chevron-button) {
+    display: none;
   }
 
   .dashboard-message-dock[data-open="true"] .direct-messages-chat form {
@@ -812,6 +959,18 @@ html.capacitor .auth-bento-close {
 }
 
 @media (max-width: 430px) {
+  .feed-composer-bottom > button {
+    flex: 0 0 44px;
+    width: 44px;
+    min-width: 44px;
+    padding: 0;
+    gap: 0;
+  }
+
+  .feed-publish-label {
+    display: none;
+  }
+
   .dashboard-brand {
     width: 96px;
     height: 36px;
@@ -849,6 +1008,25 @@ html.capacitor .auth-bento-close {
     color: var(--app-dark-muted);
   }
 
+  html[data-app-theme="dark"] .dashboard-profile-search:not([data-expanded]) .dashboard-profile-search-shell {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  html[data-app-theme="dark"] .feed-info-dots button:not([aria-current="true"]) {
+    background: var(--app-dark-line);
+  }
+
+  html[data-app-theme="dark"] .feed-info-extra-tabs button {
+    color: var(--app-dark-muted);
+  }
+
+  html[data-app-theme="dark"] .feed-info-extra-tabs button[aria-pressed="true"] {
+    background: var(--app-dark-raised);
+    color: var(--app-dark-green);
+  }
+
   html[data-app-theme="dark"] .dashboard-settings-mobile-actions,
   html[data-app-theme="dark"] .feed-list .feed-card {
     border-bottom-color: var(--app-dark-line);
@@ -881,5 +1059,9 @@ html.capacitor .auth-bento-close {
   .dashboard-mobile-topbar,
   .dashboard-profile-search {
     transition: none;
+  }
+
+  .dashboard-message-dock[data-open="true"] {
+    animation: none;
   }
 }
