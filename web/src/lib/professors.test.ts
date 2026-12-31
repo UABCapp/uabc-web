@@ -43,6 +43,8 @@ describe("2027 professor index", () => {
     const verified = [
       ["CERDA FLORES MAYRA VANESSA", ["Entorno legal de los negocios", "Derecho corporativo"]],
       ["BUSTOS OSUNA CAROLINA", ["Introducción a la administración", "Introducción a la mercadotecnia", "Mercadotecnia avanzada", "Mercadotecnia estratégica"]],
+      ["GALVÁN LEÓN JORGE ALFONSO", ["Entorno económico"]],
+      ["GUERRERO VÁZQUEZ RENÉ ANDREI", ["Estadística", "Geografía socioeconómica", "Análisis del bloque asiático"]],
     ] as const;
     for (const [name, courses] of verified) {
       const professor = rankingProfessorFor(name);
