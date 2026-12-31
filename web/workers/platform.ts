@@ -34,6 +34,12 @@ export async function readMedia(key: string) {
   return object.body;
 }
 
+export async function readMediaRange(key: string, start: number, end: number) {
+  const object = await env.MEDIA.get(key, { range: { offset: start, length: end - start + 1 } });
+  if (!object) throw new Error("Media unavailable");
+  return object.body;
+}
+
 export async function checkMediaStore() { await env.MEDIA.list({ limit: 1 }); }
 
 export async function deliverCode(email: string, code: string) {

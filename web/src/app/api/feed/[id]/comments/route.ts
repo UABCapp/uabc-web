@@ -39,7 +39,7 @@ export async function POST(request: Request, context: Context) {
   try { submission = await readSubmission(request, FEED_COMMENT_BODY_MAX); }
   catch (cause) { return NextResponse.json({ error: cause instanceof Error ? cause.message : "No pudimos leer el comentario." }, { status: cause instanceof RequestBodyTooLargeError ? 413 : 400 }); }
   const { body, media, parentId } = submission;
-  if ((!body && !media.length) || body.length > FEED_COMMENT_BODY_MAX) return NextResponse.json({ error: `Escribe un comentario de hasta ${FEED_COMMENT_BODY_MAX} caracteres o adjunta una foto.` }, { status: 400 });
+  if ((!body && !media.length) || body.length > FEED_COMMENT_BODY_MAX) return NextResponse.json({ error: `Escribe un comentario de hasta ${FEED_COMMENT_BODY_MAX} caracteres o adjunta una foto o video.` }, { status: 400 });
   if (parentId) {
     if (parentId.length > 100 || !await db().prepare("SELECT 1 FROM feed_comments WHERE id = ? AND post_id = ?").get(parentId, id))
       return NextResponse.json({ error: "El comentario al que respondes ya no está disponible." }, { status: 400 });
@@ -56,7 +56,7 @@ export async function POST(request: Request, context: Context) {
     await db().prepare("DELETE FROM feed_comments WHERE id = ? AND user_id = ?").run(commentId, account.id);
     if (error instanceof MediaError) return NextResponse.json({ error: error.message }, { status: 413 });
     console.error("Comment media save failed", error);
-    return NextResponse.json({ error: "No pudimos guardar la imagen." }, { status: 500 });
+    return NextResponse.json({ error: "No pudimos guardar el archivo." }, { status: 500 });
   }
   await awardAppXp(account.id, `comment:${commentId}`, XP.comment).catch((error) => console.error("Comment XP award failed", error));
   const comment = await db().prepare(`SELECT feed_comments.id, feed_comments.user_id, feed_comments.parent_id, feed_comments.body, feed_comments.created_at,

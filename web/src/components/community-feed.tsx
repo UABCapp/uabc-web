@@ -426,7 +426,7 @@ export function FeedPostCard({ post, username, hasAvatar, viewerId, viewerRole, 
   function onCardActivate(event: ReactMouseEvent) {
     if (Date.now() < ignoreCardClickUntil.current) return;
     const target = event.target as HTMLElement;
-    if (target.closest("button, a, input, textarea, label, [role='menu'], [role='menuitem'], [data-prevent-post-open], .feed-more, .feed-comments, .media-gallery-files")) return;
+    if (target.closest("button, a, input, textarea, label, video, [role='menu'], [role='menuitem'], [data-prevent-post-open], .feed-more, .feed-comments, .media-gallery-files")) return;
     openDetail();
   }
 

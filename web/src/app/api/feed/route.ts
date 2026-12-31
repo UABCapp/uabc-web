@@ -27,7 +27,7 @@ export async function POST(request: Request) {
   catch (cause) { return NextResponse.json({ error: cause instanceof Error ? cause.message : "No pudimos leer la publicación." }, { status: cause instanceof RequestBodyTooLargeError ? 413 : 400 }); }
   const { body, media, pollOptions } = submission;
   if ((!body && !media.length && !pollOptions.length) || body.length > FEED_POST_BODY_MAX) {
-    return NextResponse.json({ error: `Escribe una publicación de hasta ${FEED_POST_BODY_MAX} caracteres o adjunta una foto.` }, { status: 400 });
+    return NextResponse.json({ error: `Escribe una publicación de hasta ${FEED_POST_BODY_MAX} caracteres o adjunta una foto o video.` }, { status: 400 });
   }
   if (pollOptions.length === 1 || pollOptions.length > 4) {
     return NextResponse.json({ error: "La encuesta necesita entre 2 y 4 opciones." }, { status: 400 });
@@ -57,7 +57,7 @@ export async function POST(request: Request) {
     await db().prepare("DELETE FROM feed_posts WHERE id = ? AND user_id = ?").run(id, account.id);
     if (error instanceof MediaError) return NextResponse.json({ error: error.message }, { status: 413 });
     console.error("Post media save failed", error);
-    return NextResponse.json({ error: "No pudimos guardar la imagen." }, { status: 500 });
+    return NextResponse.json({ error: "No pudimos guardar el archivo." }, { status: 500 });
   }
   await awardAppXp(account.id, `post:${id}`, XP.post).catch((error) => console.error("Post XP award failed", error));
   const handles = [...new Set([...body.matchAll(/(?:^|\s)@([\w.-]{1,32})\b/g)].map(match => match[1].toLowerCase()))].slice(0, 20);

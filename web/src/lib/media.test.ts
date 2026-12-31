@@ -73,6 +73,14 @@ describe("adjuntos", () => {
     await expect(readSubmission(requestWith(gif), 1000)).rejects.toBeInstanceOf(MediaError);
   });
 
+  it("admite MP4 real y rechaza videos con un formato fingido", async () => {
+    const mp4 = new File([new Uint8Array([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d])], "clip.mp4", { type: "video/mp4" });
+    const result = await readSubmission(requestWith(mp4), 1000);
+    expect(result.body).toBe(" ");
+    expect(result.media).toMatchObject([{ filename: "clip.mp4", mime: "video/mp4" }]);
+    await expect(readSubmission(requestWith(new File(["not a video"], "clip.mp4", { type: "video/mp4" })), 1000)).rejects.toBeInstanceOf(MediaError);
+  });
+
   it("recupera los adjuntos de una publicación", async () => {
     process.env.RUTA_DB_PATH = ":memory:";
     db().prepare("INSERT INTO users (id, name, email, password_hash, salt) VALUES (?, ?, ?, ?, ?)").run("u1", "Ana", "ana@example.test", "hash", "salt");

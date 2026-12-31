@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { ChevronLeft, ChevronRight, FileText, ImagePlus, Paperclip, Smile, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, FileText, ImagePlus, Paperclip, Smile, Video, X } from "lucide-react";
 import { Button } from "@heroui/react";
 import type { MediaItem } from "@/lib/media";
-import { isImageMime, isPdfFile, isPdfMime, isVisualMime, mediaUrl } from "@/lib/media-mime";
+import { isImageMime, isPdfFile, isPdfMime, isVideoMime, isVisualMime, mediaUrl } from "@/lib/media-mime";
 import { PdfPagePreview, PdfViewer } from "@/components/pdf-preview";
 
 const fileAccept = ".pdf,.txt,.docx,.xlsx,.pptx,.zip";
@@ -52,9 +52,11 @@ export function mergeAttachedFiles(current: File[], incoming: File[]): { files: 
   if (!incoming.length) return { files: current };
   const next = [...current, ...incoming];
   if (next.length > 3) return { files: current, error: "Puedes adjuntar hasta tres archivos." };
-  if (next.some((file) => file.size > (file.type.startsWith("image/") ? 5_000_000 : 10_000_000))) {
-    return { files: current, error: "Las fotos admiten hasta 5 MB y los archivos hasta 10 MB." };
+  if (next.some((file) => file.size > (file.type.startsWith("image/") ? 5_000_000 : isVideoMime(file.type) ? 25_000_000 : 10_000_000))) {
+    return { files: current, error: "Las fotos admiten hasta 5 MB, los videos hasta 25 MB y los archivos hasta 10 MB." };
   }
+  if (next.reduce((sum, file) => sum + file.size, 0) > 30_000_000)
+    return { files: current, error: "Los adjuntos juntos no pueden superar 30 MB." };
   return { files: next };
 }
 
@@ -72,7 +74,7 @@ export function MediaFilesPreviews({ files, onChange }: { files: File[]; onChang
   const [previews, setPreviews] = useState<string[]>([]);
   const [openPdf, setOpenPdf] = useState<File | null>(null);
   useEffect(() => {
-    const urls = files.map(file => file.type.startsWith("image/") ? URL.createObjectURL(file) : "");
+    const urls = files.map(file => file.type.startsWith("image/") || isVideoMime(file.type) ? URL.createObjectURL(file) : "");
     setPreviews(urls);
     return () => urls.forEach(url => { if (url) URL.revokeObjectURL(url); });
   }, [files]);
@@ -84,6 +86,7 @@ export function MediaFilesPreviews({ files, onChange }: { files: File[]; onChang
     const pdf = isPdfFile(file);
     return <div className="media-picker-preview" data-image={Boolean(previews[index] || pdf)} data-pdf={pdf || undefined} key={`${file.name}-${index}`}>
       {pdf ? <button type="button" className="pdf-thumb-open" aria-label={`Ver ${file.name}`} onClick={() => setOpenPdf(file)}><PdfPagePreview source={file} filename={file.name} maxWidth={224} /></button>
+        : previews[index] && isVideoMime(file.type) ? <video src={previews[index]} controls playsInline preload="metadata" aria-label={file.name} />
         : previews[index] ? <img src={previews[index]} alt={file.name} /> : <FileText size={20} aria-hidden="true" />}
       <span title={file.name}>{file.name}</span>
       <Button variant="ghost" size="sm" isIconOnly aria-label={`Quitar ${file.name}`} onPress={() => onChange(files.filter((_, fileIndex) => fileIndex !== index))}><X size={14} /></Button>
@@ -103,6 +106,7 @@ export function MediaFilesPicker({ files, onChange, compact = false, inline = fa
   return <div className={`media-picker${compact ? " is-compact" : ""}${inline ? " is-inline" : ""}`}>
     <div className="media-picker-actions">
     <label className="media-picker-button" title="Adjuntar foto"><ImagePlus size={19} aria-hidden="true" /><input type="file" aria-label="Adjuntar foto" accept="image/jpeg,image/png,image/webp" multiple disabled={files.length >= 3} onChange={event => { add(event.target.files); event.target.value = ""; }} /></label>
+      <label className="media-picker-button" title="Adjuntar video"><Video size={19} aria-hidden="true" /><input type="file" aria-label="Adjuntar video" accept="video/mp4,video/webm,video/quicktime,.mov" disabled={files.length >= 3} onChange={event => { add(event.target.files); event.target.value = ""; }} /></label>
       <label className="media-picker-button" title="Adjuntar archivo"><Paperclip size={19} aria-hidden="true" /><input type="file" aria-label="Adjuntar archivo" accept={fileAccept} multiple disabled={files.length >= 3} onChange={event => { add(event.target.files); event.target.value = ""; }} /></label>
       {onEmojiSelect && <EmojiPicker onSelect={onEmojiSelect} />}
       {children}
@@ -163,7 +167,8 @@ export function MediaGallery({ json, onImageOpen }: { json?: string | null; onIm
   const visuals = items.filter(item => isVisualMime(item.mime));
   const documents = items.filter(item => !isVisualMime(item.mime));
   return <div className="media-gallery">
-    {visuals.length > 0 && <div className="media-gallery-images" data-count={visuals.length}>{visuals.map((item) => {
+    {visuals.length > 0 && <div className="media-gallery-images" data-count={visuals.length} data-video={visuals.some(item => isVideoMime(item.mime)) || undefined}>{visuals.map((item) => {
+      if (isVideoMime(item.mime)) return <video className="media-gallery-video" key={item.id} src={mediaUrl(item.id)} controls playsInline preload="metadata" aria-label={item.filename} />;
       if (isPdfMime(item.mime)) {
         return <button type="button" onClick={() => setOpenPdf(item)} key={item.id} aria-label={`Ver ${item.filename}`}>
           <PdfPagePreview source={mediaUrl(item.id)} filename={item.filename} />

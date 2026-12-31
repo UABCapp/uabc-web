@@ -411,6 +411,7 @@ export function batch(rows: [string, ...unknown[]][]) {
 export async function storeMedia(data: Buffer | null) { return data; }
 export async function deleteMedia(_data: Buffer | string | null) {}
 export async function readMedia(data: Buffer) { return new Uint8Array(data); }
+export async function readMediaRange(data: Buffer, start: number, end: number) { return new Uint8Array(data.subarray(start, end + 1)); }
 export async function checkMediaStore() { db().prepare("SELECT 1 FROM media_attachments LIMIT 1").get(); }
 export async function deliverCode(email: string, code: string) {
   if (process.env.NODE_ENV !== "development") throw new Error("Email service unavailable");

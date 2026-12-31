@@ -9,6 +9,7 @@ export type MediaItem = { id: string; filename: string; mime: string; size: numb
 type PreparedMedia = { filename: string; mime: string; data: Buffer };
 
 const imageTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+const videoTypes = new Set(["video/mp4", "video/webm", "video/quicktime"]);
 const fileTypes = new Set([
   "application/pdf", "text/plain", "application/zip", "application/x-zip-compressed",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -28,6 +29,9 @@ function matchesMime(data: Buffer, mime: string): boolean {
   if (mime === "image/jpeg") return data[0] === 0xff && data[1] === 0xd8 && data[2] === 0xff;
   if (mime === "image/png") return data.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
   if (mime === "image/webp") return data.toString("ascii", 0, 4) === "RIFF" && data.toString("ascii", 8, 12) === "WEBP";
+  if (mime === "video/mp4") return data.toString("ascii", 4, 8) === "ftyp";
+  if (mime === "video/quicktime") return ["ftyp", "moov", "mdat"].includes(data.toString("ascii", 4, 8));
+  if (mime === "video/webm") return data.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]));
   if (mime === "application/pdf") return data.toString("ascii", 0, 5) === "%PDF-";
   if (mime === "text/plain") return !data.includes(0);
   return data[0] === 0x50 && data[1] === 0x4b && [0x03, 0x05, 0x07].includes(data[2]);
@@ -65,12 +69,14 @@ export async function readFormSubmission(form: FormData, maxBody: number): Promi
   const pollOptions = pollOptionsFromValues(form.getAll("poll_option"));
   const entries = form.getAll("media");
   if (entries.length > 3) throw new MediaError("Puedes adjuntar hasta tres archivos.");
+  if (entries.reduce((sum, entry) => sum + (entry instanceof File ? entry.size : 0), 0) > 30_000_000)
+    throw new MediaError("Los adjuntos juntos no pueden superar 30 MB.");
   const media: PreparedMedia[] = [];
   for (const entry of entries) {
     if (!(entry instanceof File)) throw new MediaError("El archivo no es válido.");
-    const maxSize = imageTypes.has(entry.type) ? 5_000_000 : 10_000_000;
-    if ((!imageTypes.has(entry.type) && !fileTypes.has(entry.type)) || entry.size < 1 || entry.size > maxSize)
-      throw new MediaError("Usa fotos JPG, PNG o WebP de hasta 5 MB, o PDF, TXT, Office y ZIP de hasta 10 MB.");
+    const maxSize = imageTypes.has(entry.type) ? 5_000_000 : videoTypes.has(entry.type) ? 25_000_000 : 10_000_000;
+    if ((!imageTypes.has(entry.type) && !videoTypes.has(entry.type) && !fileTypes.has(entry.type)) || entry.size < 1 || entry.size > maxSize)
+      throw new MediaError("Usa fotos de hasta 5 MB, videos MP4, WebM o MOV de hasta 25 MB, o archivos de hasta 10 MB.");
     const data = Buffer.from(await entry.arrayBuffer());
     if (!matchesMime(data, entry.type)) throw new MediaError("El contenido del archivo no coincide con su formato.");
     media.push({ filename: entry.name.replace(/[\\/\r\n]/g, "_").slice(0, 120) || "archivo", mime: entry.type, data });
