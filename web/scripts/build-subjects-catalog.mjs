@@ -305,7 +305,11 @@ function main() {
   ingestLegacyOferta(state, readJson("oferta-2027-1.json"));
   ingestProgramRows(state, readJson("sciences-2027-1.json"));
   ingestProgramRows(state, readJson("recent-2027-1.json"));
-  ingestProgramRows(state, readJson("additional-2027-1.json"));
+  const medicalPrograms = readJson("medicine-nutrition-2027-1.json");
+  const replacedMedicalPrograms = new Set(medicalPrograms.map((program) => `${program.campus}:${program.faculty}:${program.name}`));
+  ingestProgramRows(state, readJson("additional-2027-1.json").filter((program) =>
+    !replacedMedicalPrograms.has(`${program.campus}:${program.faculty}:${program.name}`)));
+  ingestProgramRows(state, medicalPrograms);
   ingestProgramRows(state, readJson("sports-2027-1.json"));
   ingestProgramRows(state, readJson("design-2027-1.json"), {
     defaultFaculty: "Facultad de Ciencias de la Ingeniería y Tecnología, Valle de las Palmas",

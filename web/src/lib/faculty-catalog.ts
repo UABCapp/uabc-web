@@ -3,6 +3,7 @@ import recent from "../data/recent-2027-1.json";
 import sciences from "../data/sciences-2027-1.json";
 import sports from "../data/sports-2027-1.json";
 import design from "../data/design-2027-1.json";
+import medicineNutrition from "../data/medicine-nutrition-2027-1.json";
 import registry from "../data/uabc-academic-offer.json";
 import legacy from "../data/oferta-2027-1.json";
 import { gridPrograms } from "./engineering-catalog";
@@ -50,7 +51,8 @@ export function resolveImportedCore(campus: string, faculty: string, name: strin
 }
 
 const mergedExtra = new Map<string, { campus: string; faculty: string; name: string; rows: (typeof additional[number]["rows"][number])[]; urls: string[] }>();
-for (const program of [...additional, ...recent, ...sciences, ...sports]) {
+const replacedMedicalPrograms = new Set(medicineNutrition.map((program) => `${program.campus}:${program.faculty}:${program.name}`));
+for (const program of [...additional.filter((program) => !replacedMedicalPrograms.has(`${program.campus}:${program.faculty}:${program.name}`)), ...recent, ...sciences, ...sports, ...medicineNutrition]) {
   const id = `${program.campus}:${program.faculty}:${program.name}`;
   const previous = mergedExtra.get(id);
   if (previous) {

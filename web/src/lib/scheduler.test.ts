@@ -6,6 +6,25 @@ import { catalogMeta, programs, careers, coreForCareer, coursesForCareer, offere
 import { courseStageForCareer } from "./curriculum";
 
 describe("catálogo 2027-1", () => {
+  it("conserva los grupos, docentes y sesiones publicados por Medicina y Nutrición Mexicali", () => {
+    const medicina = coursesForCareer("Medicina · Mexicali");
+    const sexualidad = medicina.find((course) => course.clave === "47344");
+    expect(medicina.length).toBeGreaterThan(60);
+    expect(sexualidad?.bundles.map((bundle) => bundle.grupoPagina).sort()).toEqual(["41", "42", "43"]);
+    expect(sexualidad?.bundles.find((bundle) => bundle.grupoPagina === "41")?.sessions).toContainEqual(
+      { dia: "viernes", inicio: "11:00", fin: "14:00" },
+    );
+    expect(medicina.find((course) => course.clave === "12718")?.bundles.map((bundle) => bundle.grupoPagina)).toEqual(["226"]);
+
+    const nutricion = coursesForCareer("Nutrición · Mexicali");
+    const fundamentos = nutricion.find((course) => course.clave === "23580");
+    expect(nutricion.length).toBeGreaterThan(45);
+    expect(fundamentos?.bundles.some((bundle) => bundle.sessions.some((session) =>
+      session.dia === "lunes" && session.inicio === "08:00" && session.fin === "10:00"))).toBe(true);
+    expect(fundamentos?.bundles.some((bundle) => bundle.components.some((component) =>
+      component.docente === "Dulce Anahí Bobadilla González"))).toBe(true);
+  });
+
   it("incluye todas las sesiones de cada control de Pedagogía, aunque el PDF las separe por día", () => {
     const courses = coursesForCareer("Tronco común de Pedagogía · Mexicali");
     const digital = courses.find(course => course.clave === "41189");
